@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TopUpZone - Jual Beli & Top Up Game</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI',system-ui,sans-serif; }
+  :root {
+    --bg:#0f1222; --card:#181c30; --card2:#1f2440; --accent:#7c5cff; --accent2:#4dd4ac;
+    --text:#eef0fa; --muted:#8b90ab; --danger:#ff5c7a; --gold:#ffd166;
+  }
+  body { background:var(--bg); color:var(--text); min-height:100vh; }
+  a { color:inherit; text-decoration:none; }
+
+  header {
+    display:flex; align-items:center; justify-content:space-between;
+    padding:14px 24px; background:rgba(24,28,48,.9); backdrop-filter:blur(8px);
+    position:sticky; top:0; z-index:50; border-bottom:1px solid #2a2f52;
+  }
+  .logo { font-size:1.3rem; font-weight:800; }
+  .logo span { color:var(--accent); }
+  nav { display:flex; gap:6px; }
+  nav button {
+    background:none; border:none; color:var(--muted); padding:8px 14px; border-radius:8px;
+    cursor:pointer; font-size:.95rem; font-weight:600;
+  }
+  nav button.active, nav button:hover { color:var(--text); background:var(--card2); }
+
+  main { max-width:1100px; margin:0 auto; padding:24px 20px 60px; }
+
+  .hero {
+    background:linear-gradient(120deg,#7c5cff33,#4dd4ac22),var(--card);
+    border:1px solid #2a2f52; border-radius:18px; padding:36px 28px; margin-bottom:28px;
+    text-align:center;
+  }
+  .hero h1 { font-size:1.9rem; margin-bottom:8px; }
+  .hero p { color:var(--muted); }
+  .badge { display:inline-block; margin-top:14px; padding:5px 14px; border-radius:99px;
+    background:#4dd4ac22; color:var(--accent2); font-size:.85rem; font-weight:700; }
+
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(160px,1fr)); gap:14px; }
+  .game-card {
+    background:var(--card); border:1px solid #2a2f52; border-radius:14px; padding:16px;
+    cursor:pointer; transition:.15s; text-align:center;
+  }
+  .game-card:hover { border-color:var(--accent); transform:translateY(-3px); }
+  .game-card .emoji { font-size:2.2rem; }
+  .game-card h3 { font-size:.95rem; margin-top:8px; }
+  .game-card small { color:var(--muted); }
+  .game-card .tag { margin-top:8px; font-size:.72rem; color:var(--gold); }
+
+  .panel { background:var(--card); border:1px solid #2a2f52; border-radius:16px; padding:22px; margin-top:22px; }
+  .panel h2 { font-size:1.15rem; margin-bottom:16px; }
+  .steps { display:flex; gap:8px; margin-bottom:20px; flex-wrap:wrap; }
+  .step { font-size:.8rem; padding:5px 12px; border-radius:99px; background:var(--card2); color:var(--muted); }
+  .step.on { background:var(--accent); color:#fff; }
+
+  input, select {
+    width:100%; padding:12px 14px; background:var(--card2); border:1px solid #2a2f52;
+    border-radius:10px; color:var(--text); font-size:1rem; margin:6px 0 14px;
+  }
+  input:focus, select:focus { outline:2px solid var(--accent); }
+  label { font-size:.85rem; color:var(--muted); font-weight:600; }
+
+  .denoms { display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:10px; }
+  .denom {
+    background:var(--card2); border:2px solid #2a2f52; border-radius:12px; padding:12px;
+    cursor:pointer; text-align:center; transition:.12s;
+  }
+  .denom:hover { border-color:#5a5f8a; }
+  .denom.sel { border-color:var(--accent); background:#7c5cff22; }
+  .denom b { display:block; }
+  .denom .price { color:var(--accent2); font-weight:700; margin-top:4px; }
+  .denom small { color:var(--muted); }
+  .denom .bonus { color:var(--gold); font-size:.72rem; }
+
+  .pays { display:grid; grid-template-columns:repeat(auto-fill,minmax(170px,1fr)); gap:10px; }
+  .pay { background:var(--card2); border:2px solid #2a2f52; border-radius:12px; padding:12px;
+    cursor:pointer; display:flex; align-items:center; gap:10px; }
+  .pay.sel { border-color:var(--accent2); background:#4dd4ac18; }
+  .pay .ico { font-size:1.4rem; }
+
+  .summary { background:var(--card2); border-radius:12px; padding:16px; margin-top:16px; font-size:.95rem; }
+  .summary div { display:flex; justify-content:space-between; padding:5px 0; }
+  .summary .total { border-top:1px dashed #3a3f66; margin-top:6px; padding-top:10px; font-weight:800; }
+  .summary .total span:last-child { color:var(--accent2); font-size:1.1rem; }
+  .fee-note { color:var(--muted); font-size:.78rem; }
+
+  .btn {
+    width:100%; padding:14px; border:none; border-radius:12px; background:linear-gradient(90deg,var(--accent),#9d7bff);
+    color:#fff; font-size:1rem; font-weight:800; cursor:pointer; margin-top:14px;
+  }
+  .btn:hover { filter:brightness(1.1); }
+  .btn:disabled { opacity:.4; cursor:not-allowed; }
+  .btn.ghost { background:var(--card2); color:var(--text); }
+
+  table { width:100%; border-collapse:collapse; font-size:.88rem; }
+  th, td { text-align:left; padding:10px 8px; border-bottom:1px solid #2a2f52; }
+  th { color:var(--muted); font-size:.75rem; text-transform:uppercase; }
+  .status { padding:3px 10px; border-radius:99px; font-size:.72rem; font-weight:700; }
+  .status.pending { background:#ffd16622; color:var(--gold); }
+  .status.success { background:#4dd4ac22; color:var(--accent2); }
+  .status.failed { background:#ff5c7a22; color:var(--danger); }
+  .empty { color:var(--muted); text-align:center; padding:30px; }
+
+  /* modal */
+  .modal-bg { position:fixed; inset:0; background:#000a; display:none; align-items:center;
+    justify-content:center; z-index:100; padding:20px; }
+  .modal-bg.show { display:flex; }
+  .modal { background:var(--card); border:1px solid #2a2f52; border-radius:16px;
+    padding:26px; width:100%; max-width:420px; }
+  .modal h3 { margin-bottom:6px; }
+  .pin-dots { display:flex; gap:10px; justify-content:center; margin:18px 0; }
+  .pin-dots span { width:14px; height:14px; border-radius:50%; background:var(--card2); }
+  .pin-dots span.on { background:var(--accent); }
+  .otp { display:grid; grid-template-columns:repeat(6,1fr); gap:8px; }
+  .otp input { text-align:center; font-size:1.3rem; font-weight:800; padding:10px 0; margin:0; }
+  .spinner { width:44px; height:44px; border:4px solid #2a2f52; border-top-color:var(--accent);
+    border-radius:50%; animation:spin .8s linear infinite; margin:20px auto; }
+  @keyframes spin { to { transform:rotate(360deg); } }
+  .center { text-align:center; }
+
+  .toast { position:fixed; bottom:24px; right:24px; background:var(--accent2); color:#08241c;
+    padding:12px 20px; border-radius:10px; font-weight:700; display:none; z-index:200; }
+
+  .hidden { display:none !important; }
+  @media(max-width:600px){ .hero h1{font-size:1.4rem} }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">⚡TopUp<span>Zone</span></div>
+  <nav>
+    <button id="navTopup" class="active">Top Up</button>
+    <button id="navRiwayat">Riwayat</button>
+  </nav>
+</header>
+
+<main>
+  <!-- ===================== HALAMAN TOP UP ===================== -->
+  <section id="pageTopup">
+    <div class="hero">
+      <h1>Top Up Game, Tanpa Ribet 🎮</h1>
+      <p>Proses cepat, harga bersahabat, tersedia 24 jam.</p>
+      <span class="badge">✓ Instan &amp; Aman</span>
+    </div>
+
+    <!-- LANGKAH 1 : PILIH GAME -->
+    <div class="panel">
+      <h2>1. Pilih Game</h2>
+      <div class="grid" id="gameList"></div>
+    </div>
+
+    <!-- LANGKAH 2 : FORM -->
+    <div class="panel hidden" id="step2">
+      <div class="steps">
+        <span class="step on">1. Game</span><span class="step on">2. Data & Nominal</span>
+        <span class="step">3. Pembayaran</span><span class="step">4. Selesai</span>
+      </div>
+      <h2 id="selectedGameTitle"></h2>
+      <label>ID Player</label>
+      <input id="playerId" placeholder="Contoh: 12345678 (7-10 digit)" inputmode="numeric">
+      <label>Server / Zone ID <span style="color:var(--danger)">*</span></label>
+      <input id="serverId" placeholder="Contoh: 2001 (isi 0 jika tidak perlu)">
+      <div class="denoms" id="denomList"></div>
+    </div>
+
+    <!-- LANGKAH 3 : PEMBAYARAN -->
+    <div class="panel hidden" id="step3">
+      <div class="steps">
+        <span class="step on">1. Game</span><span class="step on">2. Data & Nominal</span>
+        <span class="step on">3. Pembayaran</span><span class="step">4. Selesai</span>
+      </div>
+      <h2>3. Metode Pembayaran</h2>
+      <div class="pays" id="payList"></div>
+
+      <div class="summary" id="summary"></div>
+      <button class="btn" id="btnPay">Bayar Sekarang</button>
+    </div>
+  </section>
+
+  <!-- ===================== HALAMAN RIWAYAT ===================== -->
+  <section id="pageRiwayat" class="hidden">
+    <div class="panel">
+      <h2>Riwayat Transaksi</h2>
+      <div id="historyWrap"></div>
+    </div>
+  </section>
+</main>
+
+<!-- ===================== MODAL PEMBAYARAN ===================== -->
+<div class="modal-bg" id="modal">
+  <div class="modal center" id="modalContent"></div>
+</div>
+
+<div class="toast" id="toast">✓ Pembayaran berhasil!</div>
+
+<script>
+const GAMES = [
+  { id:'ml',  name:'Mobile Legends',  emoji:'🛡️', pub:'Moonton',  needsServer:true,
+    denoms:[
+      {label:'86 Diamond', bonus:'+ 8', price:19000},
+      {label:'172 Diamond', bonus:'+ 16', price:38000},
+      {label:'257 Diamond', bonus:'+ 24', price:56000},
+      {label:'706 Diamond', bonus:'+ 66', price:150000},
+      {label:'2010 Diamond', bonus:'+ 200', price:410000},
+      {label:'Twilight Pass', bonus:'', price:150000, item:true},
+    ]},
+  { id:'ff',  name:'Free Fire',       emoji:'🔥', pub:'Garena',  needsServer:false,
+    denoms:[
+      {label:'70 Diamond', bonus:'', price:10000},
+      {label:'140 Diamond', bonus:'', price:19500},
+      {label:'355 Diamond', bonus:'+ 35', price:49500},
+      {label:'720 Diamond', bonus:'+ 70', price:99000},
+      {label:'1450 Diamond', bonus:'+ 145', price:199000},
+      {label:'Membership Mingguan', bonus:'', price:30000, item:true},
+    ]},
+  { id:'gi',  name:'Genshin Impact',  emoji:'⚔️', pub:'HoYoverse', needsServer:true,
+    denoms:[
+      {label:'60 Genesis', bonus:'', price:14000},
+      {label:'330 Genesis', bonus:'+ 30', price:70000},
+      {label:'1090 Genesis', bonus:'+ 90', price:220000},
+      {label:'2240 Genesis', bonus:'+ 240', price:450000},
+      {label:'3880 Genesis', bonus:'+ 400', price:750000},
+      {label:'Blessing of Welkin', bonus:'', price:75000, item:true},
+    ]},
+  { id:'vae', name:'Valorant',        emoji:'🎯', pub:'Riot',   needsServer:false,
+    denoms:[
+      {label:'420 VP', bonus:'', price:55000},
+      {label:'700 VP', bonus:'', price:85000},
+      {label:'1375 VP', bonus:'', price:165000},
+      {label:'2400 VP', bonus:'', price:275000},
+      {label:'4000 VP', bonus:'', price:440000},
+    ]},
+  { id:'pub', name:'PUBG Mobile',     emoji:'🪖', pub:'Tencent', needsServer:false,
+    denoms:[
+      {label:'60 UC', bonus:'', price:12000},
+      {label:'325 UC', bonus:'', price:64000},
+      {label:'660 UC', bonus:'', price:125000},
+      {label:'1800 UC', bonus:'', price:335000},
+      {label:'3850 UC', bonus:'', price:700000},
+    ]},
+  { id:'sa',  name:'Stumble Guys',    emoji:'🤸', pub:'Scopely', needsServer:false,
+    denoms:[
+      {label:'375 Gems', bonus:'', price:35000},
+      {label:'840 Gems', bonus:'', price:74000},
+      {label:'1730 Gems', bonus:'', price:145000},
+      {label:'3600 Gems', bonus:'', price:290000},
+    ]},
+  { id:'hdi', name:'Honor of Kings',  emoji:'👑', pub:'Level Inf.', needsServer:false,
+    denoms:[
+      {label:'100 Tokens', bonus:'', price:20000},
+      {label:'500 Tokens', bonus:'', price:98000},
+      {label:'1000 Tokens', bonus:'', price:195000},
+      {label:'2500 Tokens', bonus:'', price:475000},
+    ]},
+  { id:'efo', name:'E Football',      emoji:'⚽', pub:'Konami', needsServer:false,
+    denoms:[
+      {label:'100 eFootball Coin', bonus:'', price:15000},
+      {label:'550 eFootball Coin', bonus:'', price:75000},
+      {label:'1300 eFootball Coin', bonus:'', price:150000},
+    ]},
+];
+
+const PAYS = [
+  { id:'gopay',  name:'GoPay',   ico:'🟢', fee:0 },
+  { id:'dana',   name:'DANA',    ico:'🔵', fee:0 },
+  { id:'ovo',    name:'OVO',     ico:'🟣', fee:0 },
+  { id:'qris',   name:'QRIS',    ico:'🔳', fee:500 },
+  { id:'bca',    name:'BCA VA',  ico:'🏦', fee:2000 },
+  { id:'bni',    name:'BNI VA',  ico:'🏦', fee:2000 },
+  { id:'alfamart', name:'Alfamart', ico:'🏪', fee:2500 },
+  { id:'indomaret', name:'Indomaret', ico:'🏪', fee:2500 },
+];
+
+let state = { game:null, denom:null, pay:null };
+const $ = id => document.getElementById(id);
+const rupiah = n => 'Rp ' + n.toLocaleString('id-ID');
+
+// ---------- data dummy ----------
+function loadTx(){ return JSON.parse(localStorage.getItem('tz_tx')||'[]'); }
+function saveTx(t){ const a=loadTx(); a.unshift(t); localStorage.setItem('tz_tx',JSON.stringify(a)); }
+function txId(){ return 'TZ' + Date.now().toString().slice(-8); }
+
+// ---------- render game ----------
+function renderGames(){
+  $('gameList').innerHTML = GAMES.map(g=>`
+    <div class="game-card" data-id="${g.id}">
+      <div class="emoji">${g.emoji}</div>
+      <h3>${g.name}</h3>
+      <small>${g.pub}</small>
+      <div class="tag">🔥 Populer</div>
+    </div>`).join('');
+  document.querySelectorAll('.game-card').forEach(c=>c.onclick=()=>pickGame(c.dataset.id));
+}
+
+function pickGame(id){
+  state.game = GAMES.find(g=>g.id===id);
+  state.denom = null; state.pay = null;
+  $('selectedGameTitle').textContent = `2. Data Akun — ${state.game.name}`;
+  $('step2').classList.remove('hidden');
+  $('step3').classList.add('hidden');
+  $('serverId').parentElement.querySelector(`[for=serverId]`)?.remove?.();
+  renderDenoms();
+  $('step2').scrollIntoView({behavior:'smooth'});
+}
+
+function renderDenoms(){
+  $('denomList').innerHTML = state.game.denoms.map((d,i)=>`
+    <div class="denom ${state.denom===d?'sel':''}" data-i="${i}">
+      <b>${d.label}</b>
+      ${d.bonus?`<div class="bonus">Bonus ${d.bonus}</div>`:''}
+      <div class="price">${rupiah(d.price)}</div>
+      <small>${d.item?'Item':'Instant'}</small>
+    </div>`).join('');
+  document.querySelectorAll('.denom').forEach(el=>{
+    el.onclick=()=>{
+      state.denom = state.game.denoms[el.dataset.i];
+      renderDenoms(); renderStep3();
+    };
+  });
+}
+
+function renderStep3(){
+  if(!state.denom) return;
+  $('step3').classList.remove('hidden');
+  $('payList').innerHTML = PAYS.map((p,i)=>`
+    <div class="pay ${state.pay===p?'sel':''}" data-i="${i}">
+      <span class="ico">${p.ico}</span><span>${p.name}</span>
+    </div>`).join('');
+  document.querySelectorAll('.pay').forEach(el=>{
+    el.onclick=()=>{ state.pay=PAYS[el.dataset.i]; renderStep3(); };
+  });
+  renderSummary();
+  $('step3').scrollIntoView({behavior:'smooth'});
+}
+
+function renderSummary(){
+  const d=state.denom, p=state.pay||{name:'—',fee:0};
+  $('summary').innerHTML = `
+    <div><span>Game</span><span>${state.game.emoji} ${state.game.name}</span></div>
+    <div><span>Item</span><span>${d.label}</span></div>
+    <div><span>ID Player</span><span>${$('playerId').value||'—'}</span></div>
+    <div><span>Metode</span><span>${p.name}</span></div>
+    <div><span>Harga</span><span>${rupiah(d.price)}</span></div>
+    <div><span>Biaya layanan</span><span>${p.fee?rupiah(p.fee):'Gratis'}</span></div>
+    <div class="total"><span>Total Bayar</span><span>${rupiah(d.price + (p.fee||0))}</span></div>
+    <div class="fee-note">Dengan menekan Bayar, kamu setuju pada syarat & ketentuan berlaku.</div>`;
+}
+
+// ---------- validasi & bayar ----------
+$('btnPay').onclick = ()=>{
+  const pid = $('playerId').value.trim();
+  if(!/^\d{5,12}$/.test(pid)){ alert('ID Player harus 5-12 digit angka'); $('playerId').focus(); return; }
+  if(state.game.needsServer && !/^\d{3,5}$/.test($('serverId').value.trim())){
+    alert('Server/Zone ID harus 3-5 digit angka'); return; }
+  if(!state.pay){ alert('Pilih metode pembayaran dulu'); return; }
+  openPayModal();
+};
+
+function openPayModal(){
+  const m=$('modal'), c=$('modalContent');
+  m.classList.add('show');
+  const p=state.pay;
+  if(['gopay','dana','ovo','qris'].includes(p.id)){
+    c.innerHTML = `<h3>${p.ico} ${p.name}</h3>
+      <p style="color:var(--muted);font-size:.85rem">Masukkan PIN kamu (6 digit)</p>
+      <div class="pin-dots" id="dots">${'<span></span>'.repeat(6)}</div>
+      <input id="pinIn" type="password" maxlength="6" inputmode="numeric" class="center" placeholder="••••••">
+      <button class="btn" id="pinOk">Konfirmasi</button>
+      <button class="btn ghost" onclick="closeModal()">Batal</button>`;
+    $('pinIn').focus();
+    $('pinIn').oninput=e=>{
+      [...$('dots').children].forEach((d,i)=>d.classList.toggle('on', i<e.target.value.length));
+    };
+    $('pinOk').onclick=()=>{ if($('pinIn').value.length===6) processPayment(); };
+  } else if(p.id.includes('mart')){
+    c.innerHTML = `<h3>${p.ico} ${p.name}</h3>
+      <p style="color:var(--muted);font-size:.85rem">Tunjukkan kode bayar ini ke kasir:</p>
+      <div style="font-size:1.4rem;font-weight:800;letter-spacing:2px;margin:14px 0" id="vc"></div>
+      <button class="btn" id="vcOk">Sudah Bayar (Simulasi)</button>
+      <button class="btn ghost" onclick="closeModal()">Batal</button>`;
+    $('vc').textContent = state.tx.vc = String(Math.floor(1e11 + Math.random()*9e11));
+    $('vcOk').onclick = processPayment;
+  } else {
+    c.innerHTML = `<h3>${p.ico} ${p.name}</h3>
+      <p style="color:var(--muted);font-size:.85rem">Masukkan kode OTP yang dikirim ke HP-mu (123456)</p>
+      <div class="otp" id="otp">${'<input maxlength="1" inputmode="numeric">'.repeat(6)}</div>
+      <button class="btn" id="otpOk">Verifikasi</button>
+      <button class="btn ghost" onclick="closeModal()">Batal</button>`;
+    const ins=[...$('otp').children];
+    ins[0].focus();
+    ins.forEach((inp,i)=>{
+      inp.oninput=()=>{ if(inp.value && ins[i+1]) ins[i+1].focus(); };
+    });
+    $('otpOk').onclick=()=>{
+      const code=ins.map(i=>i.value).join('');
+      if(code!=='123456'){ alert('OTP salah. (hint: 123456)'); return; }
+      processPayment();
+    };
+  }
+}
+window.closeModal = ()=> $('modal').classList.remove('show');
+
+function processPayment(){
+  const c=$('modalContent');
+  const d=state.denom, p=state.pay;
+  const total=d.price + p.fee;
+  state.tx = { id:txId(), game:state.game.name, emoji:state.game.emoji, item:d.label,
+    player:$('playerId').value, total, method:p.name, time:new Date().toLocaleString('id-ID'), status:'pending' };
+  c.innerHTML = `<div class="spinner"></div><p>Memproses pembayaran...</p>`;
+  setTimeout(()=> {
+    state.tx.status='success';
+    saveTx(state.tx);
+    c.innerHTML = `
+      <div style="font-size:3rem">✅</div>
+      <h3>Pembayaran Berhasil!</h3>
+      <p style="color:var(--muted);font-size:.85rem">${state.tx.emoji} ${d.label} akan masuk ke akun <b>${state.tx.player}</b> maksimal 1x24 jam (biasanya instan).</p>
+      <div class="summary" style="text-align:left">
+        <div><span>No. Invoice</span><span>${state.tx.id}</span></div>
+        <div><span>Total</span><span>${rupiah(total)}</span></div>
+        <div><span>Metode</span><span>${p.name}</span></div>
+      </div>
+      <button class="btn" onclick="closeModal();resetFlow()">Top Up Lagi</button>`;
+  }, 2000);
+}
+
+function resetFlow(){
+  state={game:null,denom:null,pay:null,tx:null};
+  $('step2').classList.add('hidden'); $('step3').classList.add('hidden');
+  $('playerId').value=''; $('serverId').value='';
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+// ---------- riwayat ----------
+function renderHistory(){
+  const tx=loadTx();
+  $('historyWrap').innerHTML = tx.length ? `
+    <table>
+      <tr><th>Invoice</th><th>Waktu</th><th>Game</th><th>Item</th><th>ID</th><th>Metode</th><th>Total</th><th>Status</th></tr>
+      ${tx.map(t=>`<tr>
+        <td>${t.id}</td><td>${t.time}</td>
+        <td>${t.emoji} ${t.game}</td><td>${t.item}</td><td>${t.player}</td>
+        <td>${t.method}</td><td>${rupiah(t.total)}</td>
+        <td><span class="status ${t.status}">${t.status==='success'?'Berhasil':t.status}</span></td>
+      </tr>`).join('')}
+    </table>` : `<div class="empty">Belum ada transaksi. Yuk top up pertamamu! 🎮</div>`;
+}
+
+// ---------- navigasi ----------
+$('navTopup').onclick=()=>{ show('pageTopup'); };
+$('navRiwayat').onclick=()=>{ renderHistory(); show('pageRiwayat'); };
+function show(id){
+  ['pageTopup','pageRiwayat'].forEach(p=>$(p).classList.toggle('hidden', p!==id));
+  ['navTopup','navRiwayat'].forEach(n=>$(n).classList.toggle('active', n==='nav'+id.slice(4)));
+  window.scrollTo({top:0});
+}
+
+renderGames();
+</script>
+</body>
+</html>
